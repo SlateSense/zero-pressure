@@ -45,7 +45,15 @@ button {
     z-index: -1;
     overflow: hidden;
 }
-.landscape { background: url("bg.fe2f4e97.webp") center bottom / cover no-repeat; }
+.landscape, .landscape::before, .landscape::after {
+    background-image: url("bg.fe2f4e97.webp");
+    background-image: image-set(
+        url("bg.05bc5507.avif") type("image/avif"),
+        url("bg.fe2f4e97.webp") type("image/webp")
+    );
+    background-repeat: no-repeat;
+}
+.landscape { background-position: center bottom; background-size: cover; }
 .sparkles::before, .sparkles::after {
     content: "";
     position: absolute;
@@ -330,7 +338,8 @@ audio { display: block; width: 100%; }
         content: "";
         position: absolute;
         inset: 0;
-        background: url("bg.fe2f4e97.webp") center top / 120% auto no-repeat;
+        background-position: center top;
+        background-size: 120% auto;
         mask-image: linear-gradient(black 13vw, transparent 35vw);
     }
     .landscape::after {
