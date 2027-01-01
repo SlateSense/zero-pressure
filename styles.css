@@ -179,7 +179,7 @@ p {
 }
 .btn::after { left: auto; right: -4px; transform: scaleX(-1); }
 .btn.light { --face: #fff5ed; --shine: white; --edge: #ffc5cf; }
-#letter .btn { width: min(100%, 320px); flex-direction: column; gap: 6px; }
+#letter .btn { width: min(100%, 320px); margin-top: 0; flex-direction: column; gap: 6px; }
 .byline { font-size: .85rem; opacity: .85; }
 .arrow {
     display: inline-block;

@@ -122,8 +122,9 @@ function show(step, forward = true) {
     section.hidden = false;
     if (id === "reason") animateReason(section, forward);
     const heading = section.querySelector("h1, h2");
-    heading.tabIndex = -1;
-    heading.focus({preventScroll: true});
+    if (heading) heading.tabIndex = -1;
+    const focusTarget = heading ?? section.querySelector("button");
+    focusTarget.focus({preventScroll: true});
     window.scrollTo(0, 0);
     if (step === "yes" && forward) celebrate();
 }
