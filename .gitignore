@@ -13,3 +13,8 @@ Thumbs.db
 # Temporary files
 *.tmp
 *.temp
+
+# Private delivery state and local environment
+.env
+.env.*
+replies.sqlite*

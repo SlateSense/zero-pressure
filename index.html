@@ -1,346 +1,172 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content">
-    <title>A Little Surprise ✨</title>
-    
-    <!-- Social Media Preview Control -->
-    <meta property="og:title" content="Someone made something for you ✨" />
-    <meta property="og:description" content="A small surprise waiting for you. Click to see what it is! 💫" />
-    <meta property="og:type" content="website" />
-    <meta property="og:image" content="./preview.png" />
-    <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="Someone made something for you ✨" />
-    <meta name="twitter:description" content="A small surprise waiting for you. Click to see what it is! 💫" />
-    
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+    <meta name="theme-color" content="#ffc5d1">
+    <title>A Little Surprise </title>
+    <meta property="og:title" content="A little letter for you ">
+    <meta property="og:description" content="A few songs and a little surprise for you.">
+    <meta property="og:type" content="website">
+    <meta property="og:image" content="./bg.png">
+    <meta name="twitter:card" content="summary_large_image">
+    <link rel="icon" href="letter.svg" type="image/svg+xml">
+    <link rel="preload" href="fonts/jersey10.ttf" as="font" type="font" crossorigin>
     <link rel="stylesheet" href="styles.css">
+    <script src="script.js" defer></script>
 </head>
 <body>
-    <div class="stars"></div>
-    <div class="shooting-stars"></div>
-    
-    <!-- Music Player -->
-    <div id="music-player" class="music-player minimized">
-        <div class="player-header">
-            <span class="player-title">❤</span>
-            <button class="player-toggle" onclick="togglePlayer()">+</button>
+    <div class="landscape" aria-hidden="true"></div>
+    <div class="sparkles" aria-hidden="true"></div>
+    <header>
+        <button id="back" class="tool" hidden><span class="arrow" aria-hidden="true"></span> Back</button>
+        <button id="music-toggle" class="tool" aria-haspopup="dialog" aria-controls="music-player">
+            <svg width="22" height="22" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+                <path d="M5 3h4V2h5v10h-1v1h-3v-1H9v-2h1V9h3V5H9v1H6v8H5v1H2v-1H1v-2h1v-1h3z"/>
+            </svg>
+            <span id="music-label">Music</span>
+            <svg width="12" height="8" viewBox="0 0 12 8" fill="currentColor" aria-hidden="true">
+                <path d="M0 0h2v2h2v2h4V2h2V0h2v3h-2v2H8v2H4V5H2V3H0z"/>
+            </svg>
+        </button>
+    </header>
+
+    <dialog id="music-player" class="paper" aria-labelledby="playlist-title">
+        <div class="row">
+            <h2 id="playlist-title">For Vaishnavi</h2>
+            <button id="close-player" aria-label="Close music player">×</button>
         </div>
-        <div class="player-content">
-            <div class="current-song">
-                <div class="song-info">
-                    <span class="song-name" id="current-song-name">Select a song</span>
-                    <span class="artist-name" id="current-artist-name">My favorite artists</span>
-                </div>
-                <div class="album-art" id="album-art">
-                    🎶
-                    <!-- Audio Visualizer -->
-                    <div class="audio-visualizer" id="audio-visualizer">
-                        <div class="visualizer-bar"></div>
-                        <div class="visualizer-bar"></div>
-                        <div class="visualizer-bar"></div>
-                        <div class="visualizer-bar"></div>
-                        <div class="visualizer-bar"></div>
-                    </div>
-                </div>
+        <div class="now-playing">
+            <span id="album-art" aria-hidden="true"></span>
+            <strong id="song-name"></strong>
+            <span class="equalizer" hidden aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+        </div>
+        <p id="song-message"></p>
+        <audio id="audio" preload="metadata" controls></audio>
+        <div class="row controls">
+            <button id="previous" aria-label="Previous track">◀◀</button>
+            <button id="shuffle" aria-pressed="false">Shuffle</button>
+            <button id="next" aria-label="Next track">▶▶</button>
+        </div>
+        <div id="song-list"></div>
+    </dialog>
+
+    <main>
+        <section id="landing-page">
+            <img class="envelope" src="letter.svg" width="272" height="136" alt="">
+            <h1>Hey, Vaishnavi!</h1>
+            <p>I just wanted to ask something.</p>
+            <button class="btn" data-to="letter">Open letter <span class="arrow" aria-hidden="true"></span></button>
+        </section>
+
+        <section id="letter" class="paper" hidden>
+            <h2>Vaishnavi, I have something special to tell you... ✨</h2>
+            <button class="btn" data-to="reason-1">
+                Reasons you should date me
+                <span class="byline">BY: me obviously</span>
+            </button>
+        </section>
+
+        <section id="reason" hidden>
+            <div class="counter"></div>
+            <div class="illustration" aria-hidden="true"></div>
+            <h2 class="reason-text"></h2>
+            <p class="reason-subtitle"></p>
+            <div id="money" class="gif-container" hidden>
+                <img src="money.gif" alt="Counting a stack of cash" class="reason-gif" width="480" height="360">
+                <div class="money-animation" aria-hidden="true">💸💸💸</div>
             </div>
-            
-            <div class="player-controls">
-                <button class="control-btn" onclick="previousSong()">⏮</button>
-                <button class="control-btn play-pause" id="play-pause" onclick="togglePlay()">▶</button>
-                <button class="control-btn" onclick="nextSong()">⏭</button>
-                <button class="control-btn shuffle" id="shuffle-btn" onclick="toggleShuffle()">🔀</button>
+            <div id="batman" class="gif-container" hidden>
+                <img src="batman.gif" alt="Batman" class="reason-gif batman-gif" width="465" height="477">
+                <div class="batman-animation" aria-hidden="true">🌙🦇🌙</div>
             </div>
-            
-            <div class="progress-container">
-                <span class="time" id="current-time">0:00</span>
-                <div class="progress-bar" onclick="setProgress(event)">
-                    <div class="progress" id="progress"></div>
-                </div>
-                <span class="time" id="duration">0:00</span>
+            <div class="progress" aria-hidden="true"></div>
+            <button class="btn"><span id="next-label"></span><span class="arrow" aria-hidden="true"></span></button>
+        </section>
+
+        <section id="next-choice" hidden>
+            <div class="illustration" aria-hidden="true">💭</div>
+            <h2>So what do you think?</h2>
+            <div class="choices">
+                <button class="btn" data-to="confirm">I’d love to date you 💕</button>
+                <button class="btn light" data-to="extra-1">Reasons you should NOT date me </button>
             </div>
-            
-            <div class="volume-container">
-                <span>🔊</span>
-                <input type="range" class="volume-slider" id="volume" min="0" max="100" value="70" oninput="setVolume(this.value)">
+        </section>
+
+        <section id="question" hidden>
+            <img class="envelope" src="letter.svg" width="272" height="136" alt="">
+            <h2>Vaishnavi, would you like to date me? 💕</h2>
+            <div class="choices">
+                <button class="btn" data-to="yes">Yes! </button>
+                <button class="btn light" id="moving-no" data-to="friendship">No 😅</button>
             </div>
-            
-            <div class="playlist">
-                <div class="playlist-header">For Aadhya 💕</div>
-                <div class="song-message-container" id="song-message-container">
-                    <div class="song-message-text" id="song-message-text"> Select a song to see its message</div>
-                </div>
-                <div class="song-list" id="song-list">
-                    <!-- Songs will be populated by JavaScript -->
-                </div>
+            <small>Your choice stays here unless you share it.</small>
+        </section>
+
+        <section id="friendship" hidden>
+            <div class="illustration" aria-hidden="true"></div>
+            <h2>Thanks for being honest</h2>
+            <p>I respect your answer. I’d still be happy to get to know you as a friend, with no expectations.</p>
+            <p>Would you like to be friends?</p>
+            <div class="choices">
+                <button class="btn" data-to="friends">Yes, just friends</button>
+                <button class="btn" data-to="no">No, thanks</button>
             </div>
-        </div>
-        
-        <audio id="audio-player" preload="metadata" controls style="display: none;">
-            Your browser does not support the audio element.
-        </audio>
-    </div>
-    
-    <!-- Song Message Popup -->
-    <div id="song-message-popup" class="song-message-popup">
-        <div class="message-content">
-            <span class="message-text" id="message-text"></span>
-            <button class="close-message" onclick="closeSongMessage()">×</button>
-        </div>
-    </div>
-    
-    <!-- Taste Message Popup -->
-    <div id="taste-message" class="taste-message">
-        <div class="taste-content">
-            <span>So, did you like my taste? 😏</span>
-            <button onclick="closeTasteMessage()">💕</button>
-        </div>
-    </div>
+            <small>It’s okay to leave it here, too. No reply needed.</small>
+        </section>
 
-    <!-- Landing Page -->
-    <div class="container" id="landing-page">
-        <div class="content">
-            <h1 class="main-text">Aadhya, I have something special to tell you... ✨</h1>
-            <div class="buttons">
-                <button class="btn btn-primary" onclick="goToReasons()">
-                    Reasons you should date me 😏
-                    <div class="byline">BY: me obviously 😎</div>
-                </button>
+        <section id="confirm" hidden>
+            <div class="illustration" aria-hidden="true">😍</div>
+            <h2>Like really?</h2>
+            <p>You’d like to date me? 💕</p>
+            <div class="choices">
+                <button class="btn" data-to="yes">Yes, I do! </button>
+                <button class="btn light" id="think">Let me think more... 🤔</button>
             </div>
-        </div>
-    </div>
+        </section>
 
-    <!-- Reasons screens -->
-    <div class="container screen" id="reason-1" style="display: none;">
-        <div class="content">
-            <h2 class="reason-title">Reason #1</h2>
-            <p class="reason-text">I don't cheat, and never will 💯</p>
-            <p class="reason-subtitle">Trust is everything, and you'll have mine completely</p>
-            <button class="btn btn-next" onclick="showReason(2)">Next Reason ➡️</button>
-        </div>
-    </div>
-
-    <div class="container screen" id="reason-2" style="display: none;">
-        <div class="content">
-            <h2 class="reason-title">Reason #2</h2>
-            <p class="reason-text">I will buy you McDonald's, I am hella rich 💰</p>
-            <p class="reason-subtitle">(I got 50₹ in my pocket😎)</p>
-            <div class="gif-container">
-                <img src="https://media.giphy.com/media/67ThRZlYBvibtdF9JH/giphy.gif" alt="Rich money GIF" class="reason-gif">
+        <section id="yes" hidden>
+            <h2>Ohh really 😍</h2>
+            <p>So can we meet at school?</p>
+            <div class="choices">
+                <button class="btn" data-to="school">Yes! </button>
+                <button class="btn light" data-to="chat">Not at school</button>
             </div>
-            <div class="money-animation">💸💸💸</div>
-            <button class="btn btn-next" onclick="showReason(3)">Next Reason ➡️</button>
-        </div>
-    </div>
+        </section>
 
-    <div class="container screen" id="reason-3" style="display: none;">
-        <div class="content">
-            <h2 class="reason-title">Reason #3</h2>
-            <p class="reason-text">I will respect you and give fast replies 📱</p>
-            <p class="reason-subtitle">No "seen" without reply, I promise! ⚡</p>
-            <button class="btn btn-next" onclick="showReason(4)">Next Reason ➡️</button>
-        </div>
-    </div>
+        <section id="ending" hidden>
+            <div class="illustration" aria-hidden="true"></div>
+            <h2></h2>
+            <p></p>
+            <button class="btn" data-to="reply">Continue </button>
+        </section>
 
-    <div class="container screen" id="reason-4" style="display: none;">
-        <div class="content">
-            <h2 class="reason-title">Reason #4</h2>
-            <p class="reason-text">I am Batman 🦇</p>
-            <p class="reason-subtitle">(Will protect you at all cost)</p>
-            <div class="gif-container">
-                <img src="https://media0.giphy.com/media/v1.Y2lkPTc5MGI3NjExZTNkNG04eDE3M29nb2E1d2M1NnNkbHI4b3Zid3BwMG9sbnp1MTN5biZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/uNp22kQO4QCxa/giphy.gif" alt="Batman GIF" class="reason-gif batman-gif">
+        <section id="reply" class="paper" hidden>
+            <h2>Vaishnavi,</h2>
+            <div id="last-letter">
+                <p>I had an entire speech planned in my head, but every time I imagined standing in front of you,I jyst felt a little nervous. Apparently, making an entire website was easier than saying a few sentences.</p>
+                <p>There were times when I'd see you smile and find myself smiling for absolutely no reason. Well, there was a reason. It was you.</p>
+                <p>You’ve become the thought I return to without trying, the person who can make my heart feel full with just a memory, a glance, or the sound of your name. There is something about you that pulls me in so gently and so completely that I find pieces of you in every quiet moment of my day. And the truth is, I don’t even want to escape it.</p>
+                <p>From choosing the songs to getting that little envelope right, I genuinely enjoyed making every bit of this. And if any part of it made you smile, even for a second, I'm glad I made it.</p>
+                <p>I respect how you feel, and there's nothing you need to explain. I'm glad I got to tell you how I felt, and I'll leave it here.<br>(ts sounds too cringe ik,but it is what it is)</p>
             </div>
-            <div class="batman-animation">🌙🦇🌙</div>
-            <button class="btn btn-next" onclick="showReason(5)">Next Reason ➡️</button>
-        </div>
-    </div>
-
-    <div class="container screen" id="reason-5" style="display: none;">
-        <div class="content">
-            <h2 class="reason-title">Reason #5</h2>
-            <p class="reason-text">Will stay with you till the end ✔️</p>
-            <p class="reason-subtitle">Through all seasons of life 🌸🌞🍂❄️</p>
-            <button class="btn btn-next" onclick="showReason(6)">Next Reason ➡️</button>
-        </div>
-    </div>
-
-    <div class="container screen" id="reason-6" style="display: none;">
-        <div class="content">
-            <h2 class="reason-title">Reason #6</h2>
-            <p class="reason-text">Will always treat you like a princess 👑</p>
-            <p class="reason-subtitle">Because that's exactly what you are ✨</p>
-            <button class="btn btn-next" onclick="showReason(7)">Next Reason ➡️</button>
-        </div>
-    </div>
-
-    <div class="container screen" id="reason-7" style="display: none;">
-        <div class="content">
-            <h2 class="reason-title">Reason #7</h2>
-            <p class="reason-text">I will love you, not just your body ❤️</p>
-            <p class="reason-subtitle">Your heart, mind, and soul - all of you 💕</p>
-            <button class="btn btn-next" onclick="showNextChoice()">What's Next? 💭</button>
-        </div>
-    </div>
-
-    <!-- Love too path -->
-    <div class="container screen" id="love-too-confirm" style="display: none;">
-        <div class="content">
-            <h2 class="surprise-text">Like really? 😍</h2>
-            <p class="question-text">Are you sure about that? 💕</p>
-            <div class="buttons">
-                <button class="btn btn-yes" onclick="showMeetingQuestion()">Yes, really! 😊</button>
-                <button class="btn btn-no" onclick="goBackToLanding()">Wait, let me think... 🤔</button>
+            <div id="rating-section">
+                <span id="rating-label">Please rate me out of 10 (be brutally honest) ⭐</span>
+                <div id="stars" role="group" aria-labelledby="rating-label"></div>
+                <small id="rating" aria-live="polite">Tap a star to rate out of 10</small>
             </div>
-        </div>
-    </div>
+            <label for="message">Write something 💭</label>
+            <textarea id="message" rows="3" maxlength="1600" placeholder="Write a message…"></textarea>
+            <small id="status" role="status"></small>
+            <button class="btn" id="finish" aria-describedby="status">Finish</button>
+        </section>
 
-    <!-- Meeting question -->
-    <div class="container screen" id="meeting-question" style="display: none;">
-        <div class="content">
-            <h2 class="question-text">So should we meet on next school day? 🏫</h2>
-            <div class="buttons">
-                <button class="btn btn-yes" onclick="showThankYou()">Yes! 😄</button>
-                <button class="btn btn-no" onclick="showNoMeetResponse()">No... 😅</button>
-            </div>
-        </div>
-    </div>
-
-    <!-- Thank you response -->
-    <div class="container screen" id="thank-you" style="display: none;">
-        <div class="content">
-            <h2 class="happy-text">Thank you! 🎉</h2>
-            <p class="response-text">Will surely meet... I'm so excited! 💕</p>
-            <button class="btn btn-next" onclick="showConfession()">Continue ➡️</button>
-        </div>
-    </div>
-
-    <!-- No meet response -->
-    <div class="container screen" id="no-meet-response" style="display: none;">
-        <div class="content">
-            <p class="understanding-text">No problem at all ❤️ Take your time, and whenever you feel ready, I’ll be right here.</p>
-            <button class="btn btn-next" onclick="showNextChoice()">Continue ➡️</button>
-        </div>
-    </div>
-
-    <!-- Next choice screen -->
-    <div class="container screen" id="next-choice" style="display: none;">
-        <div class="content">
-            <h2 class="choice-text">So what do you think? 💭</h2>
-            <div class="buttons">
-                <button class="btn btn-accept" onclick="showAcceptConfirm()">You feel the same, and want to be with me 💕</button>
-                <button class="btn btn-reasons-not" onclick="showReasonsNot(1)">Reasons you should NOT date me 😏</button>
-            </div>
-        </div>
-    </div>
-
-    <!-- Accept confirmation -->
-    <div class="container screen" id="accept-confirm" style="display: none;">
-        <div class="content">
-            <h2 class="surprise-text">Like really? 😍</h2>
-            <p class="question-text">You really accept me? 💕</p>
-            <div class="buttons">
-                <button class="btn btn-yes" onclick="showMeetingQuestion()">Yes, I do! 😊</button>
-                <button class="btn btn-no" onclick="showNextChoice()">Let me think more... 🤔</button>
-            </div>
-        </div>
-    </div>
-
-    <!-- Reasons NOT to date screens -->
-    <div class="container screen" id="reason-not-1" style="display: none;">
-        <div class="content">
-            <h2 class="reason-title">Reason NOT to date me #1</h2>
-            <p class="reason-text">I am too caring 🥺</p>
-            <p class="reason-subtitle">You might get overwhelmed by all the love and attention</p>
-            <button class="btn btn-next" onclick="showReasonsNot(2)">Next Reason ➡️</button>
-        </div>
-    </div>
-
-    <div class="container screen" id="reason-not-2" style="display: none;">
-        <div class="content">
-            <h2 class="reason-title">Reason NOT to date me #2</h2>
-            <p class="reason-text">I can love you toooo much 💕</p>
-            <p class="reason-subtitle">Excessive compliments ahead!</p>
-            <button class="btn btn-next" onclick="showReasonsNot(3)">Next Reason ➡️</button>
-        </div>
-    </div>
-
-    <div class="container screen" id="reason-not-3" style="display: none;">
-        <div class="content">
-            <h2 class="reason-title">Reason NOT to date me #3</h2>
-            <p class="reason-text">I need a long-term relationship 💗</p>
-            <p class="reason-subtitle">No casual dating here - it's all or nothing!</p>
-            <button class="btn btn-next" onclick="showFinalChoice()">Final Decision Time ⏰</button>
-        </div>
-    </div>
-
-    <!-- Final choice -->
-    <div class="container screen" id="final-choice" style="display: none;">
-        <div class="content">
-            <h2 class="final-text">So, will you be mine, now and forever? 💕</h2>
-            <div class="buttons">
-                <button class="btn btn-yes" onclick="showAcceptConfirm()">Yes! 😍</button>
-                <button class="btn btn-no moving-no" id="moving-no" onclick="moveNoButton()">No 😅</button>
-            </div>
-        </div>
-    </div>
-
-    <div class="container screen" id="no-choice-response" style="display: none;">
-        <div class="content">
-            <h2 class="sad-text">Okay... I won’t force you 💌</h2>
-            <p class="response-text">If your answer is no, I’ll respect it with all my heart. Some feelings are too real to hide, but never so selfish that they should be forced.</p>
-            <p class="understanding-text">Still... you look far too beautiful for me to pretend I don’t feel all this. If I ever seem a little lost around you, maybe it’s just because you have that effect on me. 💕</p>
-            <button class="btn btn-next" onclick="showConfession()">Let me tell you one last thing ✨</button>
-        </div>
-    </div>
-
-    <!-- Confession page -->
-    <div class="container screen" id="confession" style="display: none;">
-        <div class="content confession-content">
-            <h2 class="confession-title">My Confession 💌</h2>
-            <div class="confession-text">
-                <p>Aadhya, I don’t know if these words will ever be enough, but I still wanted to say them honestly. Somewhere between your smile, your eyes, and the quiet way you stay on my mind, you became someone deeply special to me. What I feel for you is not small, and it is not passing. It is the kind of feeling that lingers in the heart and makes even ordinary days feel a little softer, a little brighter, and a lot more meaningful. ❤️</p>
-                <p>You’ve become the thought I return to without trying, the person who can make my heart feel full with just a memory, a glance, or the sound of your name. There is something about you that pulls me in so gently and so completely that I find pieces of you in every quiet moment of my day. And the truth is, I don’t even want to escape it, because caring for you feels like the most beautiful thing my heart has ever learned. ✨</p>
-                <p>I’m not saying all this to rush you, pressure you, or ask your heart for something it is not ready to give. I only wanted to be brave enough, for once, to be completely real with you. If love is meant to be patient, then I can be patient. If feelings are meant to be proven softly, then I would rather show mine through honesty, care, and the way I would treasure every little moment we share. 💫</p>
-                <p>And if someday your heart ever finds a place for me, I promise I will hold it with gentleness, loyalty, and all the love I have in me. Until then, I just want you to know this: you are precious to me in a way I cannot fully explain, and no matter what happens, a part of my heart will always be grateful for you. Because before anything else, you made me feel something rare, something deep, and something truly beautiful. 💞</p>
-            </div>
-            
-            <div class="rating-section">
-                <h3>Please rate me out of 10 (be brutally honest) ⭐</h3>
-                <div class="stars-rating" id="stars-rating">
-                    <span class="star" data-rating="1">⭐</span>
-                    <span class="star" data-rating="2">⭐</span>
-                    <span class="star" data-rating="3">⭐</span>
-                    <span class="star" data-rating="4">⭐</span>
-                    <span class="star" data-rating="5">⭐</span>
-                    <span class="star" data-rating="6">⭐</span>
-                    <span class="star" data-rating="7">⭐</span>
-                    <span class="star" data-rating="8">⭐</span>
-                    <span class="star" data-rating="9">⭐</span>
-                    <span class="star" data-rating="10">⭐</span>
-                </div>
-                <p class="rating-display" id="rating-display">Click stars to rate</p>
-            </div>
-            
-            <div class="message-section">
-                <h3>If you want to say anything, please write here 💭</h3>
-                <p class="message-subtitle">I respect your opinion</p>
-                <textarea id="message" placeholder="Your thoughts..."></textarea>
-                <button class="btn btn-submit" onclick="submitFeedback()">Submit 💌</button>
-            </div>
-        </div>
-    </div>
-
-    <!-- Final thank you -->
-    <div class="container screen" id="final-thanks" style="display: none;">
-        <div class="content">
-            <h2 class="final-thanks-text">Thank you so much! 💕</h2>
-            <p class="thanks-message">Your response means everything to me ❤️</p>
-            <div class="heart-animation">💖💖💖</div>
-        </div>
-    </div>
-
-    <!-- EmailJS Integration -->
-    <script type="text/javascript" src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
-    <script src="script.js"></script>
+        <section id="thanks" hidden>
+            <img class="envelope" src="letter.svg" width="272" height="136" alt="">
+            <h2>Thanks for reading, Vaishnavi!</h2>
+            <p>Hope you have a lovely day. 🌸</p>
+            <button class="link" id="restart">Read again</button>
+        </section>
+    </main>
 </body>
 </html>
