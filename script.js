@@ -272,12 +272,12 @@ function restorePending() {
 }
 restorePending();
 
-// Keep display titles separate from the local filenames.
+// The last value balances each recording for reading, around -16 dB RMS.
 const playlist = [
-    ["For A Reason - Karan Aujla.mp3", "For A Reason", "🌧️", "For rainy days and window seats."],
-    ["One Love - Shubh.mp3", "One Love", "☁️", "This is my headphones-on, world-off song."],
-    ["BOYFRIEND(MUSIC VIDEO) KARAN AUJLA SUNANDA IKKY Latest Punjabi Songs 2025.mp3", "Boyfriend", "🌙", "Best heard when the whole house is quiet."],
-    ["The PropheC - Kina Chir Official Video Latest Punjabi Songs.mp3", "Kina Chir", "🌈", "One for the days when nothing makes sense."]
+    ["For A Reason - Karan Aujla.mp3", "For A Reason", "🌧️", "For rainy days and window seats.", 0.45],
+    ["One Love - Shubh.mp3", "One Love", "☁️", "This is my headphones-on, world-off song.", 0.60],
+    ["BOYFRIEND(MUSIC VIDEO) KARAN AUJLA SUNANDA IKKY Latest Punjabi Songs 2025.mp3", "Boyfriend", "🌙", "Best heard when the whole house is quiet.", 0.49],
+    ["The PropheC - Kina Chir Official Video Latest Punjabi Songs.mp3", "Kina Chir", "🌈", "One for the days when nothing makes sense.", 0.85]
 ];
 
 const player = $("#music-player");
@@ -285,6 +285,27 @@ const audio = $("#audio");
 let track = 0;
 let startMusicOnTap = true;
 let shuffle = false;
+let lastVolume = audio.volume;
+let musicGain;
+
+function setReadingVolume(level) {
+    if (!musicGain) {
+        // Respect manual volume changes across tracks.
+        if (audio.volume !== lastVolume) return;
+        audio.volume = level;
+        lastVolume = audio.volume;
+        if (lastVolume !== 1 || !window.AudioContext || location.protocol === "file:") return;
+
+        // Some mobile browsers leave element volume at 1. Set up Web Audio on tap.
+        const context = new AudioContext();
+        const gain = context.createGain();
+        gain.connect(context.destination);
+        context.createMediaElementSource(audio).connect(gain);
+        musicGain = gain;
+    }
+    musicGain.gain.value = level;
+    if (musicGain.context.state !== "running") musicGain.context.resume().catch(() => {});
+}
 
 $("#music-toggle").onclick = () => {
     player.showModal();
@@ -319,6 +340,11 @@ function selectTrack(index, start = true) {
 async function play() {
     startMusicOnTap = false;
     if (audio.error) audio.load();
+    try {
+        setReadingVolume(playlist[track][4]);
+    } catch {
+        // Keep playback available if the browser restricts audio processing.
+    }
     try {
         await audio.play();
     } catch (error) {
