@@ -100,22 +100,17 @@ function show(step, forward = true) {
         $("#ending p").textContent = detail;
         // Going back to change an answer should never carry over a different reply.
         if (response !== answer) {
-            if (pending) remember(null);
             $("#message").value = "";
             rate(0);
         }
         answer = response;
     } else if (step === "question") {
         setNoTaps(0);
-    } else if (step === "reply") {
-        clearStatus();
     } else if (step === "thanks") {
-        if (pending) remember(null);
         trail.length = 0;
         $("#message").value = "";
         answer = "";
         rate(0);
-        clearStatus();
     }
     $("#back").hidden = !trail.length;
     const section = $("#" + id);
@@ -144,8 +139,6 @@ $("main").addEventListener("click", event => {
 $("#back").onclick = $("#think").onclick = () => show(trail.pop(), false);
 $("#restart").onclick = () => show("landing-page", false);
 
-// Keep the draft on this device until the visitor explicitly sends it.
-let sending = false;
 let rating = 0;
 for (let i = 1; i <= 10; i++) {
     const star = document.createElement("button");
@@ -162,11 +155,6 @@ function rate(value) {
         star.classList.toggle("active", index < value);
         star.setAttribute("aria-pressed", index + 1 === value);
     });
-    clearStatus();
-}
-
-function clearStatus() {
-    $("#status").textContent = "";
 }
 
 function reply() {
@@ -213,46 +201,36 @@ async function send(submission) {
             // The server may have accepted the first attempt. Reuse its ID.
         }
         if (!navigator.onLine || attempt === 3) break;
-        $("#status").textContent = "Connection interrupted. Retrying…";
         await wait(delay);
     }
     return null;
 }
 
-$("#message").oninput = clearStatus;
-async function finishReply() {
-    if (sending || current !== "reply") return;
-    const text = reply();
-    if (pending?.reply !== text) {
-        const bytes = crypto.getRandomValues(new Uint8Array(16));
-        const id = Array.from(bytes, n => n.toString(16).padStart(2, "0")).join("");
-        const step = Object.keys(endings).find(key => endings[key][2] === answer);
-        remember({ id, reply: text, step, message: $("#message").value, rating, time: Date.now() });
-    }
-    sending = true;
-    const controls = document.querySelectorAll("#reply button, #message, #back");
-    controls.forEach(control => control.disabled = true);
-    clearStatus();
+const inFlight = new Set();
+async function deliverPending() {
+    const submission = pending;
+    if (!submission || inFlight.has(submission.id)) return;
+    inFlight.add(submission.id);
     try {
-        const state = await send(pending);
-        if (state) {
-            show("thanks");
-        } else {
-            $("#status").textContent = navigator.onLine
-                ? "Couldn’t confirm delivery. Keep this tab open and tap Finish to retry."
-                : "You’re offline. Keep this tab open and we’ll retry when you reconnect.";
-        }
+        const state = await send(submission);
+        if (state && pending === submission) remember(null);
     } finally {
-        sending = false;
-        controls.forEach(control => control.disabled = false);
+        inFlight.delete(submission.id);
     }
 }
-$("#finish").onclick = finishReply;
-rate(0);
 
-window.addEventListener("online", () => {
-    if (pending && current === "reply" && pending.reply === reply()) finishReply();
-});
+$("#finish").onclick = () => {
+    if (current !== "reply") return;
+    const text = reply();
+    show("thanks");
+    if (!text) return;
+    const bytes = crypto.getRandomValues(new Uint8Array(16));
+    const id = Array.from(bytes, n => n.toString(16).padStart(2, "0")).join("");
+    remember({ id, reply: text, time: Date.now() });
+    deliverPending();
+};
+rate(0);
+window.addEventListener("online", deliverPending);
 
 function restorePending() {
     let draft;
@@ -260,16 +238,13 @@ function restorePending() {
         draft = JSON.parse(sessionStorage.getItem(pendingKey));
     } catch { return; }
     if (!draft) return;
-    if (!Object.hasOwn(endings, draft.step) || Date.now() - draft.time > 86400000) {
+    if (!/^[0-9a-f]{32}$/.test(draft.id) || typeof draft.reply !== "string" ||
+        !Number.isFinite(draft.time) || Date.now() - draft.time > 86400000) {
         remember(null);
         return;
     }
-    show(draft.step, false);
-    show("reply");
-    $("#message").value = draft.message;
-    rate(draft.rating);
     pending = draft;
-    $("#status").textContent = "Your last send wasn’t confirmed. Tap Finish to retry.";
+    deliverPending();
 }
 restorePending();
 

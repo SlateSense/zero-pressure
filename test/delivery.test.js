@@ -5,7 +5,7 @@ const { mkdtempSync, rmSync } = require("node:fs");
 const { tmpdir } = require("node:os");
 const { join } = require("node:path");
 const { createOutbox } = require("../api/outbox");
-const createHandler = require("../api/reply");
+const { createHandler, createHostedSender } = require("../api/reply");
 
 const id = "a".repeat(32);
 const webhook = "https://discord.com/api/webhooks/123/fake";
@@ -82,6 +82,32 @@ test("invalid webhook pauses delivery until restart", async t => {
     const restarted = db.restart();
     await restarted.deliver();
     assert.equal(restarted.status(id), "sent");
+});
+
+test("the hosted handler accepts an answer without a note and confirms it only once", async () => {
+    const calls = [];
+    const handler = createHandler(createHostedSender(webhook, async (_, options) => {
+        calls.push(JSON.parse(options.body));
+        return ok();
+    }));
+    const req = { method: "POST", headers: { "content-type": "application/json" },
+        body: { id, reply: "No, thanks." } };
+    const res = {
+        writeHead(code) { assert.equal(code, 200); },
+        end(body) { assert.equal(JSON.parse(body).sent, true); }
+    };
+    await handler(req, res);
+    await handler(req, res);
+    assert.deepEqual(calls, [{ content: "No, thanks.", allowed_mentions: { parse: [] }, flags: 4 }]);
+});
+
+test("hosted delivery does not claim success for missing settings or a failed request", async () => {
+    for (const sender of [createHostedSender("", ok), createHostedSender(webhook, async () => {
+        throw new Error("offline");
+    })]) {
+        assert.equal(await sender.enqueue(id, "test"), "unavailable");
+        assert.equal(sender.status(id), "unknown");
+    }
 });
 
 test("HTTP retries reuse the receipt and status checks never return reply text", async t => {

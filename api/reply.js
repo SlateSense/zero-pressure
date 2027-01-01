@@ -1,6 +1,10 @@
 const validId = id => typeof id === "string" && /^[0-9a-f]{32}$/.test(id);
 
 async function readSubmission(req) {
+    // Vercel may have already parsed the JSON body.
+    if (req.body !== undefined) {
+        return typeof req.body === "string" ? JSON.parse(req.body) : req.body;
+    }
     const chunks = [];
     let bytes = 0;
     for await (const chunk of req) {
@@ -11,7 +15,7 @@ async function readSubmission(req) {
     return JSON.parse(Buffer.concat(chunks).toString("utf8"));
 }
 
-module.exports = function createHandler(outbox) {
+function createHandler(outbox) {
     let nextSubmission = 0;
     return async function reply(req, res) {
         function finish(code, state) {
@@ -47,8 +51,42 @@ module.exports = function createHandler(outbox) {
             res.setHeader("Retry-After", "5");
             return finish(429);
         }
-        const state = outbox.enqueue(id, text.trim());
-        if (state === "queued") nextSubmission = Date.now() + 5000;
+        nextSubmission = Date.now() + 5000;
+        const state = await outbox.enqueue(id, text.trim());
         return receipt(state);
     };
-};
+}
+
+// Vercel functions cannot rely on the local server's persistent SQLite worker.
+// Wait for Discord inside the request and retain only IDs in this instance.
+function createHostedSender(webhook, request = fetch) {
+    const configured = /^https:\/\/discord\.com\/api\/webhooks\/\d+\/[\w-]+$/.test(webhook);
+    const receipts = new Set();
+    return {
+        status(id) {
+            return receipts.has(id) ? "sent" : "unknown";
+        },
+        async enqueue(id, text) {
+            if (!configured) return "unavailable";
+            try {
+                const response = await request(webhook + "?wait=true", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ content: text, allowed_mentions: { parse: [] }, flags: 4 }),
+                    signal: AbortSignal.timeout(6000),
+                    redirect: "error"
+                });
+                if (!response.ok || !(await response.json())?.id) return "unavailable";
+                receipts.add(id);
+                if (receipts.size > 1000) receipts.delete(receipts.keys().next().value);
+                return "sent";
+            } catch {
+                return "unavailable";
+            }
+        }
+    };
+}
+
+module.exports = createHandler(createHostedSender(process.env.DISCORD_WEBHOOK_URL));
+module.exports.createHandler = createHandler;
+module.exports.createHostedSender = createHostedSender;

@@ -8,7 +8,7 @@ const outbox = createOutbox({
     directory: process.env.REPLY_DATA_DIR || path.join(process.env.LOCALAPPDATA || os.homedir(), "VaishnaviWebsite"),
     webhook: process.env.DISCORD_WEBHOOK_URL
 });
-const reply = require("./api/reply")(outbox);
+const reply = require("./api/reply").createHandler(outbox);
 
 const types = {
     ".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8",
