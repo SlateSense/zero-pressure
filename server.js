@@ -12,10 +12,11 @@ const reply = require("./api/reply")(outbox);
 
 const types = {
     ".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8",
-    ".css": "text/css; charset=utf-8", ".png": "image/png", ".gif": "image/gif",
+    ".css": "text/css; charset=utf-8", ".png": "image/png", ".gif": "image/gif", ".webp": "image/webp",
     ".svg": "image/svg+xml", ".ttf": "font/ttf", ".mp3": "audio/mpeg", ".m4a": "audio/mp4"
 };
-const assets = new Set(["index.html", "styles.css", "script.js", "bg.png", "letter.svg", "money.gif", "batman.gif"]);
+const background = "bg.fe2f4e97.webp";
+const assets = new Set(["index.html", "styles.css", "script.js", "bg.png", background, "letter.svg", "money.gif", "batman.gif"]);
 for (const dir of ["music", "fonts"]) {
     for (const file of fs.readdirSync(path.join(__dirname, dir))) {
         if (/\.(ttf|m4a|mp3)$/.test(file)) assets.add(dir + "/" + file);
@@ -44,7 +45,7 @@ const server = http.createServer((req, res) => {
         if (err) return res.writeHead(404).end();
         const headers = {
             "Content-Type": types[path.extname(file)],
-            "Cache-Control": "no-cache",
+            "Cache-Control": asset === background ? "public, max-age=31536000, immutable" : "no-cache",
             "Accept-Ranges": "bytes"
         };
         // Safari requests byte ranges when starting or seeking audio.

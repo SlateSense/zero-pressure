@@ -1,5 +1,10 @@
 const $ = selector => document.querySelector(selector);
 
+// Warm up the later GIFs once the first screen has loaded.
+window.addEventListener("load", () => {
+    document.querySelectorAll(".reason-gif").forEach(image => image.loading = "eager");
+});
+
 const reasons = [
     ["I don't cheat, and never will", "Trust is everything, and you'll have mine completely"],
     ["I will buy you McDonald's, I am hella rich 💰", "(I got 50₹ in my pocket)"],
