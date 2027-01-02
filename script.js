@@ -17,8 +17,8 @@ const reasons = [
 
 const reasonsNot = [
     ["I am too caring", "You might get overwhelmed by all the love and attention"],
-    ["I can care about you toooo much", "Excessive compliments ahead!"],
-    ["I’m a long-term relationship kinda guy", "But we can start with fries and see how it goes "],
+    ["I can listen to your 24/7", "Excessive compliments ahead!"],
+    ["I'm looking for a long term relationship", "But we can start with fries and see how it goes "],
     ["I have big biceps", "16.3 inches last time I measured. and yet I still needed a website to ask you out. ", "💪"]
 ];
 
