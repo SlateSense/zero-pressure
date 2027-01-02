@@ -17,8 +17,8 @@ const reasons = [
 
 const reasonsNot = [
     ["I am too caring", "You might get overwhelmed by all the love and attention"],
-    ["I can listen to your yap 24/7", "Excessive compliments ahead!"],
-    ["I'm looking for a long term relationship", "But we can start with fries and see how it goes "],
+    ["I can listen to your yap 24/7", ""],
+    ["I'm looking for a long term relationship", "But we can start with pizza and see how it goes"],
     ["I have big biceps", "16.3 inches last time I measured. and yet I still needed a website to ask you out. ", "💪"]
 ];
 
@@ -53,6 +53,7 @@ function renderReason(step) {
     $("#reason .illustration").textContent = icon;
     $(".reason-text").textContent = title;
     $(".reason-subtitle").textContent = detail;
+    $(".reason-subtitle").hidden = !detail;
     $("#money").hidden = step !== "reason-2";
     $("#batman").hidden = step !== "reason-4";
     $(".progress").replaceChildren(...list.map((_, i) => {
